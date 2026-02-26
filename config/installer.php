@@ -1,5 +1,7 @@
 <?php
 
 $this->installDir(__DIR__.'/skeleton');
-$this->enablePlugin('propelOrmPlugin');
+if (method_exists($this, 'enablePlugin')) {
+    $this->enablePlugin('propelOrmPlugin');
+}
 $this->reloadTasks();
