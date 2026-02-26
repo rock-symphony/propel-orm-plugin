@@ -9,6 +9,7 @@
  */
 
 define('SF_DIR', dirname(__FILE__).'/../../../../lib/vendor/symfony/');
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 
 // we need SQLite for functional tests
 if (!extension_loaded('SQLite') && !extension_loaded('pdo_SQLite'))

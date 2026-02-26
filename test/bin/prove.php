@@ -10,6 +10,8 @@
 
 define('SF_DIR', dirname(__FILE__).'/../../../../lib/vendor/symfony/');
 
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+
 require_once SF_DIR . 'lib/vendor/lime/lime.php';
 require_once SF_DIR . 'lib/util/sfToolkit.class.php';
 require_once SF_DIR . 'lib/util/sfFinder.class.php';

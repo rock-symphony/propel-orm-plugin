@@ -9,6 +9,8 @@
  */
 
 define('SF_DIR', dirname(__FILE__).'/../../../../lib/vendor/symfony/');
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+
 require_once SF_DIR . 'test/bootstrap/unit.php';
 require_once SF_DIR . 'lib/autoload/sfSimpleAutoload.class.php';
 
