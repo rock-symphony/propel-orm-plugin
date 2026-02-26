@@ -25,9 +25,13 @@ class propelOrmPluginConfiguration extends sfPluginConfiguration
         );
     }
 
+    if (!class_exists('Propel', false)) {
+      require_once sfConfig::get('sf_propel_path').'/runtime/lib/Propel.php';
+    }
+
     if (!Propel::isInit())
     {
-      if (sfConfig::get('sf_debug') && sfConfig::get('sf_logging_enabled'))
+      if (sfConfig::get('sf_debug') && sfConfig::get('sf_logging_enabled') && class_exists('Service'))
       {
         Propel::setLogger(Service::get(LoggerInterface::class));
       }
