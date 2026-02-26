@@ -16,8 +16,9 @@ class ProjectConfiguration extends sfProjectConfiguration
 {
   public function setup(): void
   {
+    $this->setPluginPath('propelOrmPlugin', realpath(dirname(__FILE__).'/../../../'));
+    sfConfig::set('sf_propel_path', realpath(dirname(__FILE__).'/../../../lib/vendor/propel'));
     $this->enablePlugins(['propelOrmPlugin']);
-    sfConfig::set('sf_plugins_dir', sfConfig::get('sf_root_dir').'/../../../');
   }
 }
 new ProjectConfiguration();
