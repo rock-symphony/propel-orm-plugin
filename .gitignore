@@ -1,3 +1,5 @@
+.idea/
+vendor/
 test/functional/fixtures/data/database.sqlite
 test/functional/fixtures/data/sql/
 test/functional/fixtures/lib/form/base/
