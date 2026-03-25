@@ -8,8 +8,8 @@
     "require": {
         "php": "^7.4||^8.0",
         "composer/installers": "*",
-        "rock-symphony/propel-orm": "^2.0",
-        "rock-symphony/rock-symphony": "^12.0.0",
+        "rock-symphony/propel-orm": "*",
+        "rock-symphony/rock-symphony": "*",
         "psr/log": "~1.0 || ~2.0 || ~3.0"
     },
     "extra": {
