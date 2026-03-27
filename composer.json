@@ -6,7 +6,7 @@
     "keywords": ["symfony", "propel", "orm", "active record", "mapping", "database", "persistence"],
     "homepage": "http://www.propelorm.org/",
     "require": {
-        "php": "^7.4||^8.0",
+        "php": "^8.0",
         "composer/installers": "*",
         "rock-symphony/propel-orm": "*",
         "rock-symphony/rock-symphony": "*",
