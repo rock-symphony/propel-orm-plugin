@@ -8,6 +8,8 @@
  * file that was distributed with this source code.
  */
 
+use Symfony\Component\Finder\Finder;
+
 /**
  * Create form classes for the current model.
  *
@@ -88,8 +90,11 @@ EOF;
     );
 
     // customize php and yml files
-    $finder = sfFinder::type('file')->name('*.php');
-    $this->getFilesystem()->replaceTokens($finder->in(sfConfig::get('sf_lib_dir').'/form/'), '##', '##', $constants);
+    $files = $this->findFiles(
+      Finder::create()->files()->name('*.php'),
+      sfConfig::get('sf_lib_dir').'/form/'
+    );
+    $this->getFilesystem()->replaceTokens($files, '##', '##', $constants);
 
     // check for base form class
     if (!class_exists('BaseForm'))

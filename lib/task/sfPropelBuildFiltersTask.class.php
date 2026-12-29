@@ -8,6 +8,8 @@
  * file that was distributed with this source code.
  */
 
+use Symfony\Component\Finder\Finder;
+
 /**
  * Create filter form classes for the current model.
  *
@@ -88,7 +90,10 @@ EOF;
     );
 
     // customize php and yml files
-    $finder = sfFinder::type('file')->name('*.php');
-    $this->getFilesystem()->replaceTokens($finder->in(sfConfig::get('sf_lib_dir').'/filter/'), '##', '##', $constants);
+    $files = $this->findFiles(
+      Finder::create()->files()->name('*.php'),
+      sfConfig::get('sf_lib_dir').'/filter/'
+    );
+    $this->getFilesystem()->replaceTokens($files, '##', '##', $constants);
   }
 }

@@ -8,6 +8,8 @@
  * file that was distributed with this source code.
  */
 
+use Symfony\Component\Finder\Glob;
+
 /**
  * Create classes for the current model.
  *
@@ -106,7 +108,7 @@ EOF;
     if ($excludePatterns = $appData->getGeneratorConfig()->getBuildProperty('migrationExcludes'))
     {
       $excludePatterns = array_map('trim', explode(',', $excludePatterns));
-      $excludePatterns = array_map(array('sfGlobToRegex', 'glob_to_regex'), $excludePatterns);
+      $excludePatterns = array_map(array(Glob::class, 'toRegex'), $excludePatterns);
 
       foreach (array_merge($ad->getDatabases(), $appData->getDatabases()) as $database)
       {

@@ -10,7 +10,8 @@
         "composer/installers": "*",
         "rock-symphony/propel-orm": "*",
         "rock-symphony/rock-symphony": "*",
-        "psr/log": "~1.0 || ~2.0 || ~3.0"
+        "psr/log": "~1.0 || ~2.0 || ~3.0",
+        "symfony/finder": "^6.0|^7.0|^8.0"
     },
     "extra": {
         "branch-alias": {
