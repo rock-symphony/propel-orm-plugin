@@ -8,6 +8,8 @@
  * file that was distributed with this source code.
  */
 
+use Symfony\Component\Finder\Finder;
+
 /**
  * Base class for all symfony Propel tasks.
  *
@@ -51,11 +53,37 @@ abstract class sfPropelBaseTask extends sfBaseTask
     }
   }
 
+  /**
+   * @param string|string[] $dirs
+   * @return string[]
+   */
+  protected function findFiles(Finder $finder, $dirs, bool $relative = false): array
+  {
+    $dirs = array_values(array_unique(array_filter(
+      is_array($dirs) ? $dirs : array($dirs),
+      static fn ($dir): bool => is_string($dir) && is_dir($dir)
+    )));
+    if (!$dirs)
+    {
+      return array();
+    }
+
+    $files = array();
+    foreach ($finder->ignoreUnreadableDirs()->in($dirs) as $file)
+    {
+      $files[] = $relative ? $file->getRelativePathname() : $file->getPathname();
+    }
+
+    return $files;
+  }
+
   protected function schemaToYML($checkSchema = self::CHECK_SCHEMA, $prefix = '', $verbose = false)
   {
-    $finder = sfFinder::type('file')->name('*schema.xml')->prune('doctrine');
-
-    $schemas = array_unique(array_merge($finder->in(sfConfig::get('sf_config_dir')), $finder->in($this->configuration->getPluginSubPaths('/config'))));
+    $dirs = array_merge(array(sfConfig::get('sf_config_dir')), $this->configuration->getPluginSubPaths('/config'));
+    $schemas = array_unique($this->findFiles(
+      Finder::create()->files()->name('*schema.xml')->exclude('doctrine'),
+      $dirs
+    ));
     if (self::CHECK_SCHEMA === $checkSchema && !count($schemas))
     {
       throw new sfCommandException('You must create a schema.xml file.');
@@ -93,9 +121,11 @@ abstract class sfPropelBaseTask extends sfBaseTask
 
   protected function schemaToXML($checkSchema = self::CHECK_SCHEMA, $prefix = '', $verbose = false)
   {
-    $finder = sfFinder::type('file')->name('*schema.yml')->prune('doctrine');
     $dirs = array_merge(array(sfConfig::get('sf_config_dir')), $this->configuration->getPluginSubPaths('/config'));
-    $schemas = $finder->in($dirs);
+    $schemas = $this->findFiles(
+      Finder::create()->files()->name('*schema.yml')->exclude('doctrine'),
+      $dirs
+    );
     if (self::CHECK_SCHEMA === $checkSchema && !count($schemas))
     {
       throw new sfCommandException('You must create a schema.yml file.');
@@ -126,7 +156,10 @@ abstract class sfPropelBaseTask extends sfBaseTask
         '/',
         'schema.yml'
       ), array('', '', '', '_', 'schema.custom.yml'), $schema);
-      $customSchemas = sfFinder::type('file')->name($customSchemaFilename)->in($dirs);
+      $customSchemas = $this->findFiles(
+        Finder::create()->files()->name($customSchemaFilename),
+        $dirs
+      );
 
       foreach ($customSchemas as $customSchema)
       {
@@ -185,7 +218,10 @@ abstract class sfPropelBaseTask extends sfBaseTask
       return;
     }
 
-    $schemas = sfFinder::type('file')->name('*schema.xml')->prune('doctrine')->in($dirs);
+    $schemas = $this->findFiles(
+      Finder::create()->files()->name('*schema.xml')->exclude('doctrine'),
+      $dirs
+    );
     foreach ($schemas as $schema)
     {
       // reset local prefix
@@ -226,8 +262,11 @@ abstract class sfPropelBaseTask extends sfBaseTask
 
     if (null === $this->commandApplication || !$this->commandApplication->withTrace())
     {
-      $finder = sfFinder::type('file')->name('generated-*schema.xml')->name('*schema-transformed.xml');
-      $this->getFilesystem()->remove($finder->in(array('config', 'plugins')));
+      $files = $this->findFiles(
+        Finder::create()->files()->name(array('generated-*schema.xml', '*schema-transformed.xml')),
+        array('config', 'plugins')
+      );
+      $this->getFilesystem()->remove($files);
     }
 
     $buildTimeFile = sfConfig::get('sf_config_dir').'/buildtime-conf.xml';
@@ -244,7 +283,11 @@ abstract class sfPropelBaseTask extends sfBaseTask
 
   protected function callPhing($taskName, $checkSchema, $properties = array())
   {
-    $schemas = sfFinder::type('file')->name('*schema.xml')->relative()->follow_link()->in(sfConfig::get('sf_config_dir'));
+    $schemas = $this->findFiles(
+      Finder::create()->files()->name('*schema.xml')->followLinks(),
+      sfConfig::get('sf_config_dir'),
+      true
+    );
     if (self::CHECK_SCHEMA === $checkSchema && !$schemas)
     {
       throw new sfCommandException('You must create a schema.yml or schema.xml file.');
@@ -423,10 +466,10 @@ abstract class sfPropelBaseTask extends sfBaseTask
   {
     Phing::startup(); // required to locate behavior classes...
     Phing::shutdown(); // restores error_reporting
-    $schemas = sfFinder::type('file')
-      ->name('*schema.xml')
-      ->follow_link()
-      ->in(sfConfig::get('sf_config_dir'));
+    $schemas = $this->findFiles(
+      Finder::create()->files()->name('*schema.xml')->followLinks(),
+      sfConfig::get('sf_config_dir')
+    );
     if (!$schemas)
     {
       throw new sfCommandException('You must create a schema.yml or schema.xml file.');

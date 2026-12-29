@@ -10,7 +10,14 @@ $fs->mkdirs(sfConfig::get('sf_plugins_dir').'/propelOrmPlugin');
 $root_dir = realpath(sfConfig::get('sf_root_dir').'/../');
 $plugin_dir = realpath(sfConfig::get('sf_plugins_dir').'/propelOrmPlugin');
 
-$finder = sfFinder::type('any')->ignore_version_control(false)->discard('mockproject')->prune('mockproject');
+if (class_exists(\RockSymphony\Util\Finder::class))
+{
+  $finder = \RockSymphony\Util\Finder::any()->ignoreVersionControl(false)->discard('mockproject')->prune('mockproject');
+}
+else
+{
+  $finder = sfFinder::type('any')->ignore_version_control(false)->discard('mockproject')->prune('mockproject');
+}
 $fs->mirror($root_dir, $plugin_dir, $finder);
 
 $fs->execute(sprintf('cd %s && git submodule update --init --recursive', $plugin_dir));

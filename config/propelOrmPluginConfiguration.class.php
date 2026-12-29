@@ -1,6 +1,7 @@
 <?php
 
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Finder\Finder;
 
 /**
  * PropelOrmPlugin configuration.
@@ -66,10 +67,16 @@ class propelOrmPluginConfiguration extends sfPluginConfiguration
    */
   public function clearAllInstancePools()
   {
-    $finder = sfFinder::type('file')->name('*TableMap.php');
-    foreach ($finder->in($this->configuration->getModelDirs()) as $file)
+    $dirs = array_filter($this->configuration->getModelDirs(), static fn ($dir): bool => is_string($dir) && is_dir($dir));
+    if (!$dirs)
     {
-      $omClass = basename($file, 'TableMap.php');
+      return;
+    }
+
+    $finder = Finder::create()->files()->name('*TableMap.php')->ignoreUnreadableDirs()->in($dirs);
+    foreach ($finder as $file)
+    {
+      $omClass = basename($file->getPathname(), 'TableMap.php');
       if (class_exists($omClass) && is_subclass_of($omClass, 'BaseObject'))
       {
         $peer = constant($omClass.'::PEER');

@@ -12,7 +12,18 @@ define('SF_DIR', dirname(__FILE__).'/../../../../lib/vendor/symfony/');
 
 require_once SF_DIR . 'lib/vendor/lime/lime.php';
 require_once SF_DIR . 'lib/util/sfToolkit.class.php';
-require_once SF_DIR . 'lib/util/sfFinder.class.php';
+
+if (!class_exists(\Symfony\Component\Finder\Finder::class))
+{
+  foreach (array(dirname(__FILE__).'/../../vendor/autoload.php', dirname(__FILE__).'/../../../../vendor/autoload.php') as $autoload)
+  {
+    if (file_exists($autoload))
+    {
+      require_once $autoload;
+      break;
+    }
+  }
+}
 
 if ($files = glob(sys_get_temp_dir().DIRECTORY_SEPARATOR.'/sf_autoload_unit_*'))
 {
@@ -25,10 +36,20 @@ if ($files = glob(sys_get_temp_dir().DIRECTORY_SEPARATOR.'/sf_autoload_unit_*'))
 $h = new lime_harness(new lime_output_color);
 $h->base_dir = realpath(dirname(__FILE__).'/..');
 
-$h->register(sfFinder::type('file')->prune('fixtures')->name('*Test.php')->in(array(
+$dirs = array_filter(array(
   $h->base_dir.'/unit',
   $h->base_dir.'/functional',
-)));
+), 'is_dir');
+
+if ($dirs)
+{
+  $files = array();
+  foreach (\Symfony\Component\Finder\Finder::create()->files()->exclude('fixtures')->name('*Test.php')->ignoreUnreadableDirs()->in($dirs) as $file)
+  {
+    $files[] = $file->getPathname();
+  }
+  $h->register($files);
+}
 
 $code = $h->run();
 

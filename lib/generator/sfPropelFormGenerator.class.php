@@ -8,6 +8,8 @@
  * file that was distributed with this source code.
  */
 
+use Symfony\Component\Finder\Finder;
+
 /**
  * Propel form generator.
  *
@@ -598,13 +600,20 @@ class sfPropelFormGenerator extends sfGenerator
   protected function loadBuilders(): void
   {
     $this->dbMap = Propel::getDatabaseMap($this->params['connection']);
-    $classes = sfFinder::type('file')->name('*TableMap.php')->in($this->generatorManager->getConfiguration()->getModelDirs());
+    $dirs = array_filter($this->generatorManager->getConfiguration()->getModelDirs(), static fn ($dir): bool => is_string($dir) && is_dir($dir));
+    if (!$dirs)
+    {
+      return;
+    }
+
+    $classes = Finder::create()->files()->name('*TableMap.php')->ignoreUnreadableDirs()->in($dirs);
     foreach ($classes as $class)
     {
-      $omClass = basename($class, 'TableMap.php');
+      $filename = $class->getPathname();
+      $omClass = basename($filename, 'TableMap.php');
       if (class_exists($omClass) && is_subclass_of($omClass, 'BaseObject') && ($this->params['all_connections'] || constant($omClass.'Peer::DATABASE_NAME') == $this->params['connection']))
       {
-        $tableMapClass = basename($class, '.php');
+        $tableMapClass = basename($filename, '.php');
         $this->dbMap->addTableFromMapClass($tableMapClass);
       }
     }
